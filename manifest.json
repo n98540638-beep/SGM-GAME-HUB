@@ -1,0 +1,11 @@
+{
+  "name": "SGM GAME HUB v4.5",
+  "short_name": "SGM Hub v4.5",
+  "description": "SGM Game Hub v4.5 - Made by Purpleguy (Çevrimdışı Önbellek Destekli)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d0116",
+  "theme_color": "#9D4EDD",
+  "orientation": "any"
+}

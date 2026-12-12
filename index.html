@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#9D4EDD" />
+  <title>SGM GAME HUB v6.0 | Made by Purpleguy</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg-primary: #0d0116;
+      --bg-secondary: #170426;
+      --bg-card: #220738;
+      --accent: #9D4EDD;
+      --accent-glow: #b026ff;
+      --text-main: #f5ebff;
+      --text-muted: #c7a8e6;
+      --border-color: rgba(157, 78, 221, 0.35);
+      --popular-gold: #ffbe0b;
+      --popular-pink: #ff006e;
+      --danger-red: #ff3b5c;
+      --secret-cyan: #00f5d4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(157, 78, 221, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(176, 38, 255, 0.12), transparent 40%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    @keyframes badgePulse {
+      0%, 100% {
+        box-shadow: 0 0 10px var(--accent-glow), 0 0 20px rgba(176, 38, 255, 0.25);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 18px var(--accent-glow), 0 0 32px rgba(176, 38, 255, 0.55);
+        transform: scale(1.03);
+      }
+    }
+
+    @keyframes radarBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    @keyframes popularGlow {
+      0%, 100% {
+        box-shadow: 0 0 14px rgba(255, 190, 11, 0.22), inset 0 0 0 1px rgba(255, 190, 11, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 24px rgba(255, 0, 110, 0.32), inset 0 0 0 1px rgba(255, 190, 11, 0.65);
+      }
+    }
+
+    @keyframes secretGlow {
+      0%, 100% {
+        box-shadow: 0 0 16px rgba(0, 245, 212, 0.24), inset 0 0 0 1px rgba(0, 245, 212, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 28px rgba(176, 38, 255, 0.42), inset 0 0 0 1px rgba(0, 245, 212, 0.75);
+      }
+    }
+
+    @keyframes outOfOrderPulse {
+      0%, 100% {
+        box-shadow: 0 0 12px rgba(255, 59, 92, 0.22), inset 0 0 0 1px rgba(255, 59, 92, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 22px rgba(255, 59, 92, 0.42), inset 0 0 0 1px rgba(255, 59, 92, 0.75);
+      }
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes panelDrop {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    header {
+      background-color: rgba(23, 4, 38, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 15px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-glow));
+      color: #fff;
+      font-weight: 900;
+      padding: 6px 11px;
+      border-radius: 8px;
+      letter-spacing: 1px;
+      animation: badgePulse 3s infinite ease-in-out;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand h1 {
+      font-size: 1.32rem;
+      letter-spacing: 0.6px;
+    }
+
+    .version-chip {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--accent);
+      color: var(--text-main);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 0 10px var(--border-color);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-control, select {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+      outline: none;
+    }
+
+    .btn-control:hover, select:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow);
+      transform: translateY(-2px);
+    }
+
+    .btn-control:active {
+      transform: scale(0.96);
+    }
+
+    .volume-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 7px 12px;
+      border-radius: 9px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+    }
+
+    .volume-box:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow);
+      transform: translateY(-2px);
+    }
+
+    .volume-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 110px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      box-shadow: 0 0 10px var(--accent-glow);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .volume-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.22);
+    }
+
+    .volume-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      box-shadow: 0 0 10px var(--accent-glow);
+      cursor: pointer;
+    }
+
+    .volume-label {
+      min-width: 40px;
+      text-align: right;
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+
+    .radar-section {
+      max-width: 1120px;
+      width: 100%;
+      margin: 20px auto 0;
+      padding: 0 20px;
+    }
+
+    .radar-bar {
+      background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 13px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .radar-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .radar-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #00f5d4;
+      box-shadow: 0 0 10px #00f5d4;
+      animation: radarBlink 1.5s infinite ease-in-out;
+    }
+
+    .radar-dot.offline {
+      background-color: #ffbe0b;
+      box-shadow: 0 0 10px #ffbe0b;
+    }
+
+    .radar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .radar-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stat-pill {
+      background-color: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stat-pill:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .stat-pill strong {
+      color: var(--text-main);
+    }
+
+    .radar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .radar-select {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .radar-mini-btn {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .radar-mini-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .radar-mini-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-glow));
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .filter-section {
+      max-width: 1120px;
+      width: 100%;
+      margin: 18px auto 10px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-secondary);
+      color: var(--text-main);
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 16px var(--accent-glow);
+      transform: translateY(-1px);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background-color: var(--bg-secondary);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: transform 0.2s ease, background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .tab-btn:active {
+      transform: scale(0.95);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-glow));
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    .dropdown-panel {
+      max-width: 1120px;
+      width: 100%;
+      margin: 12px auto 6px;
+      padding: 0 20px;
+      display: none;
+    }
+
+    .dropdown-panel.open {
+      display: block;
+      animation: panelDrop 0.28s ease forwards;
+    }
+
+    .panel-box {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45), 0 0 14px var(--border-color);
+    }
+
+    .panel-box.vault-box {
+      border-color: var(--secret-cyan);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 245, 212, 0.25);
+    }
+
+    .panel-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .panel-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .choice-btn {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 15px 18px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .choice-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      transform: skewX(-22deg);
+      transition: left 0.55s ease;
+    }
+
+    .choice-btn:hover::after {
+      left: 140%;
+    }
+
+    .choice-btn:hover {
+      transform: translateY(-3px) scale(1.01);
+      border-color: var(--accent);
+      background: linear-gradient(135deg, var(--accent), var(--accent-glow));
+      color: #fff;
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    .choice-sub {
+      font-size: 0.78rem;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    .vault-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .vault-input {
+      flex: 1;
+      min-width: 210px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 245, 212, 0.45);
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .vault-input:focus {
+      border-color: var(--secret-cyan);
+      box-shadow: 0 0 14px rgba(0, 245, 212, 0.35);
+    }
+
+    .vault-unlock-btn {
+      background: linear-gradient(135deg, #00c4a7, var(--accent));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .vault-unlock-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 16px rgba(0, 245, 212, 0.45);
+    }
+
+    .vault-unlocked-area {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background-color: var(--bg-card);
+      border: 1px solid rgba(0, 245, 212, 0.5);
+      display: none;
+    }
+
+    .vault-unlocked-area.visible {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: panelDrop 0.25s ease forwards;
+    }
+
+    main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 16px auto 42px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 20px;
+      flex: 1;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      animation: fadeSlideUp 0.35s ease backwards;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, border-color 0.26s ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 75%;
+      height: 100%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.08) 48%,
+        rgba(255, 255, 255, 0.16) 50%,
+        transparent 100%
+      );
+      transform: skewX(-20deg);
+      transition: left 0.65s ease;
+      pointer-events: none;
+    }
+
+    .card:hover::before {
+      left: 150%;
+    }
+
+    .card:hover {
+      transform: translateY(-6px) scale(1.01);
+      border-color: var(--accent);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 18px var(--border-color);
+    }
+
+    .card.popular-card {
+      border-color: rgba(255, 190, 11, 0.55);
+      animation: fadeSlideUp 0.35s ease backwards, popularGlow 3.2s infinite ease-in-out;
+    }
+
+    .card.popular-card:hover {
+      border-color: var(--popular-gold);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 190, 11, 0.45);
+    }
+
+    .card.secret-card {
+      border-color: rgba(0, 245, 212, 0.65);
+      animation: fadeSlideUp 0.35s ease backwards, secretGlow 3s infinite ease-in-out;
+    }
+
+    .card.secret-card:hover {
+      border-color: var(--secret-cyan);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 245, 212, 0.4);
+    }
+
+    .card.out-of-order {
+      opacity: 0.78;
+      border-style: dashed;
+      border-color: rgba(255, 59, 92, 0.7);
+      animation: fadeSlideUp 0.35s ease backwards, outOfOrderPulse 2.6s infinite ease-in-out;
+    }
+
+    .card.out-of-order:hover {
+      transform: translateY(-3px);
+      border-color: var(--danger-red);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), 0 0 18px rgba(255, 59, 92, 0.35);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .apk-tag {
+      background-color: var(--bg-primary);
+      color: var(--accent);
+      border: 1px solid var(--border-color);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-family: monospace;
+      font-size: 0.82rem;
+      font-weight: bold;
+      cursor: pointer;
+      max-width: 170px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .apk-tag:hover {
+      background-color: var(--accent);
+      color: #fff;
+      transform: scale(1.04);
+    }
+
+    .badges-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .popular-badge {
+      background: linear-gradient(135deg, #ffbe0b, #ff006e);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+      box-shadow: 0 0 12px rgba(255, 0, 110, 0.45);
+    }
+
+    .secret-badge {
+      background: rgba(0, 245, 212, 0.16);
+      border: 1px solid rgba(0, 245, 212, 0.75);
+      color: #00f5d4;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 4px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .ooo-badge {
+      background: rgba(255, 59, 92, 0.18);
+      border: 1px solid rgba(255, 59, 92, 0.75);
+      color: #ff8095;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 4px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .category-pill {
+      font-size: 0.75rem;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-color);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      margin-top: 12px;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.48;
+    }
+
+    .tip-box {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 3px solid var(--accent);
+      padding: 6px 10px;
+      border-radius: 6px;
+      line-height: 1.4;
+    }
+
+    .status-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .downloaded-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #00f5d4;
+      background: rgba(0, 245, 212, 0.12);
+      border: 1px solid rgba(0, 245, 212, 0.35);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .ooo-notice {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #ff8095;
+      background: rgba(255, 59, 92, 0.12);
+      border: 1px solid rgba(255, 59, 92, 0.45);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .download-btn {
+      position: relative;
+      overflow: hidden;
+      flex: 1;
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-glow));
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 12px 10px;
+      border-radius: 10px;
+      transition: transform 0.2s ease, filter 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .download-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.5s ease;
+    }
+
+    .download-btn:hover::after {
+      left: 145%;
+    }
+
+    .download-btn:hover {
+      filter: brightness(1.14);
+      box-shadow: 0 0 18px var(--accent-glow);
+      transform: translateY(-2px);
+    }
+
+    .download-btn:active {
+      transform: scale(0.97);
+    }
+
+    .download-btn.disabled-btn {
+      background: rgba(255, 59, 92, 0.16);
+      border: 1px solid rgba(255, 59, 92, 0.6);
+      color: #ff8095;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .download-btn.disabled-btn::after,
+    .download-btn.disabled-btn:hover::after {
+      display: none;
+    }
+
+    .download-btn.disabled-btn:hover {
+      filter: none;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .icon-btn {
+      background-color: var(--bg-primary);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 0 12px var(--border-color);
+    }
+
+    .icon-btn.saved {
+      background: rgba(255, 190, 11, 0.16);
+      border-color: var(--popular-gold);
+      color: var(--popular-gold);
+      box-shadow: 0 0 12px rgba(255, 190, 11, 0.28);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      background-color: var(--bg-secondary);
+      border: 1px dashed var(--border-color);
+      border-radius: 16px;
+      padding: 36px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px;
+      background-color: var(--bg-secondary);
+      border-top: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-glow));
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bgMusic" loop preload="auto">
+    <source src="DOORS Roblox OST- Elevator Jam.mp3" type="audio/mpeg" />
+  </audio>
+
+  <header>
+    <div class="brand">
+      <span id="sgmBrandBadge" class="brand-badge" onclick="handleSecretBadgeTap()" title="SGM">SGM</span>
+      <h1>GAME HUB</h1>
+      <span id="versionChip" class="version-chip">v6.0 Major</span>
+    </div>
+
+    <div class="controls">
+      <button id="musicToggle" class="btn-control" onclick="toggleMusic()">🔊 Music: On</button>
+
+      <div class="volume-box" id="volumeBox" title="Volume (0% - 100%)">
+        <input
+          type="range"
+          id="volumeSlider"
+          class="volume-slider"
+          min="0"
+          max="100"
+          value="25"
+          oninput="setVolume(this.value)"
+        />
+        <span id="volumeLabel" class="volume-label">25%</span>
+      </div>
+
+      <select id="langSelect" onchange="changeLanguage(this.value)" title="Language / Dil">
+        <option value="en">🌐 English (Default)</option>
+        <option value="tr">🌐 Türkçe</option>
+      </select>
+
+      <select id="themeSelect" onchange="changeTheme(this.value)" title="Theme">
+        <option value="purple">1. Purpleguy Purple</option>
+        <option value="cyberblue">2. Cyber Blue</option>
+        <option value="matrix">3. Matrix Green</option>
+        <option value="crimson">4. Crimson Apocalypse</option>
+        <option value="gold">5. Golden Amber</option>
+        <option value="pink">6. Neon Pink</option>
+        <option value="cyan">7. Ocean Cyan</option>
+        <option value="orange">8. Lava Orange</option>
+        <option value="ice">9. Frost White</option>
+        <option value="emerald">10. Emerald Night</option>
+      </select>
+    </div>
+  </header>
+
+  <section class="radar-section" aria-label="Live Hub Radar">
+    <div class="radar-bar">
+      <div class="radar-status">
+        <span id="radarDot" class="radar-dot"></span>
+        <span id="radarNetText">Live Hub Radar • Online (Offline Cache Ready)</span>
+      </div>
+
+      <div class="radar-right">
+        <div class="radar-stats">
+          <span class="stat-pill"><span id="lblTotal">Total</span>: <strong id="totalCount">0</strong></span>
+          <span class="stat-pill"><span id="lblPopular">Popular</span>: <strong id="popularCount">0</strong></span>
+          <span class="stat-pill"><span id="lblDownloads">My Downloads</span>: <strong id="myDownloadsCount">0</strong></span>
+        </div>
+
+        <div class="radar-actions">
+          <select id="sortSelect" class="radar-select" onchange="changeSortMode(this.value)" title="Sort">
+            <option value="popular">🔥 Popular on Top</option>
+            <option value="az">🔤 A → Z</option>
+            <option value="za">🔡 Z → A</option>
+            <option value="newest">🆕 Newest First</option>
+          </select>
+          <button id="clearDownloadsBtn" type="button" class="radar-mini-btn" onclick="clearDownloadsList()">
+            🗑 Clear Downloads
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="filter-section">
+    <input
+      type="text"
+      id="searchInput"
+      class="search-box"
+      placeholder="Search APK name or game..."
+      oninput="handleSearch()"
+    />
+
+    <div class="tabs">
+      <button class="tab-btn active" data-cat="all" onclick="setCategory('all', this)">All</button>
+      <button class="tab-btn" data-cat="popular" onclick="setCategory('popular', this)">🔥 Popular</button>
+      <button class="tab-btn" data-cat="game" onclick="setCategory('game', this)">Games</button>
+      <button class="tab-btn" data-cat="sgm" onclick="setCategory('sgm', this)">SGM Apps</button>
+      <button class="tab-btn" data-cat="tool" onclick="setCategory('tool', this)">Tools</button>
+      <button class="tab-btn" data-cat="downloads" onclick="setCategory('downloads', this)">📥 My Downloads</button>
+      <button id="ecoTabBtn" class="tab-btn" onclick="togglePanel('eco', this)">⚡ SGM Ecosystem</button>
+      <button id="modsTabBtn" class="tab-btn" onclick="togglePanel('mods', this)">Mods</button>
+    </div>
+  </section>
+
+  <!-- Secret Vault Panel -->
+  <section id="vaultPanel" class="dropdown-panel" aria-label="Secret Vault">
+    <div class="panel-box vault-box">
+      <div class="panel-header-row">
+        <div>
+          <div id="vaultTitle" class="panel-title">🔐 SECRET VAULT // V6 ENCRYPTED ACCESS</div>
+          <div id="vaultSub" class="panel-sub">Enter secret code to unlock hidden builds</div>
+        </div>
+        <button type="button" class="radar-mini-btn" onclick="closeVaultPanel()">✕</button>
+      </div>
+
+      <div class="vault-controls">
+        <input
+          type="password"
+          id="vaultCodeInput"
+          class="vault-input"
+          placeholder="••••••"
+          onkeydown="if(event.key==='Enter') unlockVault()"
+        />
+        <button id="vaultUnlockBtn" type="button" class="vault-unlock-btn" onclick="unlockVault()">
+          🔓 Unlock Vault
+        </button>
+      </div>
+
+      <div id="vaultUnlockedArea" class="vault-unlocked-area">
+        <div>
+          <strong id="vaultItemTitle">Minecraft Bedrock (Xbox Servers) • v26.70.03</strong>
+          <div id="vaultItemDesc" class="panel-sub">Hidden V5/V6 build unlocked in catalog and ready to launch in default browser.</div>
+        </div>
+        <a
+          href="https://www.mediafire.com/file/stcyqb80rh9vval/minecraft-26-70-03-xbox-servers.apk/file?action=check"
+          target="_blank"
+          rel="external noopener noreferrer"
+          class="download-btn"
+          style="max-width: 240px;"
+          onclick="openInDefaultBrowser(event, 'mcpe-secret-2670', 'Minecraft Bedrock (Xbox Servers)', 'https://www.mediafire.com/file/stcyqb80rh9vval/minecraft-26-70-03-xbox-servers.apk/file?action=check', false)"
+        >
+          ⬇ Open in Browser (v26.70.03)
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SGM Ecosystem Shortcuts Panel -->
+  <section id="ecoPanel" class="dropdown-panel" aria-label="SGM Ecosystem">
+    <div class="panel-box">
+      <div class="panel-header-row">
+        <div id="ecoTitle" class="panel-title">⚡ SGM Ecosystem & Creator Shortcuts</div>
+      </div>
+      <div class="choices-grid">
+        <button type="button" class="choice-btn" onclick="jumpToCategory('sgm')">
+          <span>💬 SGM Apps Collection</span>
+          <span class="choice-sub">Messenger & Notes →</span>
+        </button>
+
+        <button type="button" class="choice-btn" onclick="jumpToCategory('tool')">
+          <span>🛠️ Modding & APK Tools</span>
+          <span class="choice-sub">MT Manager & ZArchiver →</span>
+        </button>
+
+        <a
+          href="https://www.curseforge.com/members/purpleguy198716/projects"
+          target="_blank"
+          rel="external noopener noreferrer"
+          class="choice-btn"
+          onclick="launchExternalUrl(event, 'https://www.curseforge.com/members/purpleguy198716/projects')"
+        >
+          <span>🟩 SGM Minecraft Add-ons</span>
+          <span class="choice-sub">CurseForge ↗</span>
+        </a>
+
+        <a
+          href="https://rscripts.net/@Purpleguy198716"
+          target="_blank"
+          rel="external noopener noreferrer"
+          class="choice-btn"
+          onclick="launchExternalUrl(event, 'https://rscripts.net/@Purpleguy198716')"
+        >
+          <span>🟥 Purpleguy Roblox Scripts</span>
+          <span class="choice-sub">Rscripts ↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mods Panel -->
+  <section id="modsPanel" class="dropdown-panel" aria-label="Mods Options">
+    <div class="panel-box">
+      <div class="panel-header-row">
+        <div id="modsTitle" class="panel-title">Choose a mod page:</div>
+      </div>
+      <div class="choices-grid">
+        <a
+          href="https://www.curseforge.com/members/purpleguy198716/projects"
+          target="_blank"
+          rel="external noopener noreferrer"
+          class="choice-btn"
+          onclick="launchExternalUrl(event, 'https://www.curseforge.com/members/purpleguy198716/projects')"
+        >
+          <span>Minecraft Bedrock Edition</span>
+          <span class="choice-sub">CurseForge ↗</span>
+        </a>
+
+        <a
+          href="https://rscripts.net/@Purpleguy198716"
+          target="_blank"
+          rel="external noopener noreferrer"
+          class="choice-btn"
+          onclick="launchExternalUrl(event, 'https://rscripts.net/@Purpleguy198716')"
+        >
+          <span>Roblox</span>
+          <span class="choice-sub">Rscripts ↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <main id="apkGrid"></main>
+
+  <footer id="footerText">
+    Made by <strong>Purpleguy</strong> • SGM GAME HUB <strong>v6.0</strong> (Secret Vault • Offline Ready) • All Rights Reserved
+  </footer>
+
+  <div id="toast" class="toast">Done!</div>
+
+  <script>
+    const i18n = {
+      en: {
+        htmlLang: "en",
+        pageTitle: "SGM GAME HUB v6.0 | Made by Purpleguy",
+        versionChip: "v6.0 Major",
+        musicOn: "🔊 Music: On",
+        musicOff: "🔇 Music: Off",
+        volumeTitle: "Volume (0% - 100%)",
+        themeTitle: "Theme",
+        netOnline: "Live Hub Radar • Online (Offline Cache Ready)",
+        netOffline: "Live Hub Radar • Offline Mode Active",
+        lblTotal: "Total",
+        lblPopular: "Popular",
+        lblDownloads: "My Downloads",
+        sortPopular: "🔥 Popular on Top",
+        sortAz: "🔤 A → Z",
+        sortZa: "🔡 Z → A",
+        sortNewest: "🆕 Newest First",
+        clearDownloads: "🗑 Clear Downloads",
+        searchPlaceholder: "Search APK name or game...",
+        tabAll: "All",
+        tabPopular: "🔥 Popular",
+        tabGames: "Games",
+        tabSgm: "SGM Apps",
+        tabTools: "Tools",
+        tabDownloads: "📥 My Downloads",
+        tabEco: "⚡ SGM Ecosystem",
+        tabMods: "Mods",
+        ecoTitle: "⚡ SGM Ecosystem & Creator Shortcuts",
+        modsTitle: "Choose a mod page:",
+        vaultTitle: "🔐 SECRET VAULT // V6 ENCRYPTED ACCESS",
+        vaultSub: "Enter secret code to unlock hidden builds",
+        vaultUnlockBtn: "🔓 Unlock Vault",
+        vaultWrongToast: "❌ Wrong secret code!",
+        vaultSuccessToast: "🔓 Secret Vault unlocked! Hidden build revealed.",
+        popularBadge: "🔥 Popular",
+        secretBadge: "🕵️ SECRET",
+        oooBadge: "⚠ OUT OF ORDER",
+        oooNotice: "Out of order / Copyright & fault issue",
+        oooBtn: "⛔ OUT OF ORDER",
+        oooToast: "Geometry Dash is OUT OF ORDER due to copyright / fault!",
+        downloadedTag: "✓ Downloaded",
+        downloadApk: "⬇ Download APK",
+        copyLinkTitle: "Copy Download Link",
+        linkCopiedToast: (title) => `🔗 Link copied: ${title}`,
+        saveAdd: "Add to My Downloads",
+        saveRemove: "Remove from My Downloads",
+        emptyTitle: "No packages found here",
+        emptyDownloadsDesc: "Click ★ on a card or download an APK to fill your list.",
+        emptySearchDesc: "Try another search keyword or filter.",
+        copiedToast: (name, title) => `📋 Copied: ${name} (${title})`,
+        removedToast: "Removed from My Downloads.",
+        addedToast: "Added to My Downloads!",
+        startedToast: (title) => `🌐 Opening ${title} in default browser...`,
+        sortChangedToast: "Sorting updated.",
+        clearedToast: "My Downloads & saved list cleared.",
+        langChangedToast: "Language saved: English",
+        footerHtml: "Made by <strong>Purpleguy</strong> • SGM GAME HUB <strong>v6.0</strong> (Secret Vault • Offline Ready) • All Rights Reserved",
+        catGame: "Game",
+        catSgm: "SGM Special",
+        catTool: "Tool",
+        themes: [
+          "1. Purpleguy Purple",
+          "2. Cyber Blue",
+          "3. Matrix Green",
+          "4. Crimson Apocalypse",
+          "5. Golden Amber",
+          "6. Neon Pink",
+          "7. Ocean Cyan",
+          "8. Lava Orange",
+          "9. Frost White",
+          "10. Emerald Night"
+        ],
+        items: {
+          "gta-sa": {
+            title: "GTA San Andreas",
+            desc: "Open-world action across Los Santos, missions, and classic story gameplay.",
+            tip: "📦 APKS bundle — install easily using ZArchiver or MT Manager."
+          },
+          "stardew-valley": {
+            title: "Stardew Valley",
+            desc: "Build your farm, meet town locals, explore mines, and enjoy peaceful valley life.",
+            tip: "🌱 Single APK — supports local Wi-Fi co-op multiplayer."
+          },
+          "geometry-dash": {
+            title: "Geometry Dash",
+            desc: "Currently out of order due to a copyright / fault issue. Temporarily disabled in the hub.",
+            tip: "⛔ Temporarily locked in V6."
+          },
+          "mcpe": {
+            title: "Minecraft Bedrock Edition",
+            desc: "Latest Minecraft PE build with survival, creative mode, and add-on support.",
+            tip: "🧱 Supports .mcaddon & .mcpack behavior/resource packs."
+          },
+          "mcpe-secret-2670": {
+            title: "Minecraft Bedrock (Xbox Servers)",
+            desc: "Hidden V6 vault build (v26.70.03) with Xbox servers support.",
+            tip: "🕵️ Unlocked via Secret Vault."
+          },
+          "sgm-messenger": {
+            title: "SGM Messenger",
+            desc: "Fast, dark-themed real-time messaging app developed by Purpleguy.",
+            tip: "💜 Official SGM release with friend code pairing."
+          },
+          "roblox": {
+            title: "Roblox",
+            desc: "Explore millions of experiences, play with friends, and build your own world.",
+            tip: "🎮 Direct APK installer."
+          },
+          "mt-manager": {
+            title: "MT Manager",
+            desc: "Advanced file manager for APK editing, file handling, JSON/XML coding, and packaging.",
+            tip: "🛠️ Dual-pane file manager & APK signer."
+          },
+          "zarchiver": {
+            title: "ZArchiver",
+            desc: "Fast archive and file manager supporting ZIP, 7Z, RAR, TAR, APK, and add-on/mod archives.",
+            tip: "🗜️ Essential for extracting mods and installing .apks files."
+          },
+          "sgm-not-defteri": {
+            title: "SGM Not Defteri",
+            desc: "Offline-ready, fast personal notes and code notebook app with cyber purple UI.",
+            tip: "📝 Official SGM offline note tool."
+          },
+          "aoh2-de": {
+            title: "Age Of History 2: Definitive Edition",
+            desc: "Grand strategy game featuring historical scenarios, diplomacy, and large-scale conquest.",
+            tip: "🗺️ Supports custom scenarios and mods."
+          },
+          "conquerors": {
+            title: "Conquerors",
+            desc: "Strategy and conquest experience prepared for mobile with an updated port build.",
+            tip: "⚔️ Updated 2026 port release."
+          }
+        }
+      },
+      tr: {
+        htmlLang: "tr",
+        pageTitle: "SGM GAME HUB v6.0 | Made by Purpleguy",
+        versionChip: "v6.0 Tam Sürüm",
+        musicOn: "🔊 Müzik: Açık",
+        musicOff: "🔇 Müzik: Kapalı",
+        volumeTitle: "Ses Seviyesi (%0 - %100)",
+        themeTitle: "Tema Seç",
+        netOnline: "Canlı Hub Radar • Çevrimiçi (Offline Önbellek Aktif)",
+        netOffline: "Canlı Hub Radar • İnternetsiz / Offline Mod Aktif",
+        lblTotal: "Toplam",
+        lblPopular: "Popüler",
+        lblDownloads: "İndirilenlerim",
+        sortPopular: "🔥 Popülerler Üstte",
+        sortAz: "🔤 A → Z",
+        sortZa: "🔡 Z → A",
+        sortNewest: "🆕 En Yeniler",
+        clearDownloads: "🗑 İndirilenleri Temizle",
+        searchPlaceholder: "APK adı veya oyun ara...",
+        tabAll: "Tümü",
+        tabPopular: "🔥 Popüler",
+        tabGames: "Oyunlar",
+        tabSgm: "SGM Uygulamaları",
+        tabTools: "Araçlar",
+        tabDownloads: "📥 İndirilenlerim",
+        tabEco: "⚡ SGM Ekosistemi",
+        tabMods: "Modlar",
+        ecoTitle: "⚡ SGM Ekosistemi & Hızlı Kısayollar",
+        modsTitle: "Bir mod sayfası seç:",
+        vaultTitle: "🔐 SECRET VAULT // V6 GİZLİ KASA",
+        vaultSub: "Gizli sürümleri açmak için gizli kodu gir",
+        vaultUnlockBtn: "🔓 Kasayı Aç",
+        vaultWrongToast: "❌ Hatalı gizli kod!",
+        vaultSuccessToast: "🔓 Secret Vault açıldı! Gizli sürüm görünür oldu.",
+        popularBadge: "🔥 Popüler",
+        secretBadge: "🕵️ GİZLİ",
+        oooBadge: "⚠ OUT OF ORDER",
+        oooNotice: "Arızalı / Telif nedeniyle devre dışı",
+        oooBtn: "⛔ OUT OF ORDER",
+        oooToast: "Geometry Dash telif / arıza nedeniyle OUT OF ORDER durumda!",
+        downloadedTag: "✓ İndirildi",
+        downloadApk: "⬇ APK İndir",
+        copyLinkTitle: "İndirme Linkini Kopyala",
+        linkCopiedToast: (title) => `🔗 Link kopyalandı: ${title}`,
+        saveAdd: "İndirilenlerim Listesine Ekle",
+        saveRemove: "Listeden Çıkar",
+        emptyTitle: "Burada henüz bir paket yok",
+        emptyDownloadsDesc: "Kartlardaki ★ butonuna basarak veya bir APK indirerek listeni doldurabilirsin.",
+        emptySearchDesc: "Arama kelimesini veya filtreyi değiştirip tekrar deneyebilirsin.",
+        copiedToast: (name, title) => `📋 Kopyalandı: ${name} (${title})`,
+        removedToast: "İndirilenlerim listesinden çıkarıldı.",
+        addedToast: "İndirilenlerim listesine eklendi!",
+        startedToast: (title) => `🌐 ${title} varsayılan tarayıcıda açılıyor...`,
+        sortChangedToast: "Sıralama güncellendi.",
+        clearedToast: "İndirilenlerim ve kayıtlı liste temizlendi.",
+        langChangedToast: "Dil kaydedildi: Türkçe",
+        footerHtml: "Made by <strong>Purpleguy</strong> • SGM GAME HUB <strong>v6.0</strong> (Secret Vault • Offline Ready) • Tüm Hakları Saklıdır",
+        catGame: "Oyun",
+        catSgm: "SGM Özel",
+        catTool: "Araç",
+        themes: [
+          "1. Purpleguy Moru",
+          "2. Siber Mavi",
+          "3. Matrix Yeşili",
+          "4. Kızıl Kıyamet",
+          "5. Altın Kehribar",
+          "6. Neon Pembe",
+          "7. Okyanus Turkuazı",
+          "8. Lav Turuncusu",
+          "9. Buzul Beyazı",
+          "10. Zümrüt Gecesi"
+        ],
+        items: {
+          "gta-sa": {
+            title: "GTA San Andreas",
+            desc: "Los Santos sokaklarında açık dünya aksiyonu, görevler ve efsane hikaye deneyimi.",
+            tip: "📦 APKS paketi — ZArchiver veya MT Manager ile kolayca kurabilirsin."
+          },
+          "stardew-valley": {
+            title: "Stardew Valley",
+            desc: "Kendi çiftliğini kur, kasaba halkıyla tanış, madenleri keşfet ve huzurlu köy hayatını yaşa.",
+            tip: "🌱 Tek APK — yerel Wi-Fi üzerinden çok oyunculu desteği vardır."
+          },
+          "geometry-dash": {
+            title: "Geometry Dash",
+            desc: "Telif / arıza nedeniyle şu an out of order (devre dışı). Hub içinde geçici olarak kapalı.",
+            tip: "⛔ V6 içinde geçici olarak kilitli."
+          },
+          "mcpe": {
+            title: "Minecraft Bedrock Edition",
+            desc: "Hayatta kalma, yaratıcı mod ve eklenti desteğiyle en güncel Minecraft PE sürümü.",
+            tip: "🧱 .mcaddon ve .mcpack eklenti paketlerini destekler."
+          },
+          "mcpe-secret-2670": {
+            title: "Minecraft Bedrock (Xbox Servers)",
+            desc: "V6 gizli kasa sürümü (v26.70.03), Xbox sunucular desteğiyle eklendi.",
+            tip: "🕵️ Secret Vault üzerinden açıldı."
+          },
+          "sgm-messenger": {
+            title: "SGM Messenger",
+            desc: "Purpleguy tarafından geliştirilen hızlı, karanlık temalı gerçek zamanlı mesajlaşma uygulaması.",
+            tip: "💜 Arkadaş kodu eşleşmeli resmi SGM uygulaması."
+          },
+          "roblox": {
+            title: "Roblox",
+            desc: "Milyonlarca deneyimi keşfet, arkadaşlarınla oyna ve kendi dünyanı oluştur.",
+            tip: "🎮 Doğrudan APK kurulum dosyası."
+          },
+          "mt-manager": {
+            title: "MT Manager",
+            desc: "APK düzenleme, dosya yönetimi, JSON/XML kodlama ve paketleme için gelişmiş dosya yöneticisi.",
+            tip: "🛠️ Çift panelli dosya yöneticisi ve APK imzalayıcı."
+          },
+          "zarchiver": {
+            title: "ZArchiver",
+            desc: "ZIP, 7Z, RAR, TAR, APK ve eklenti/mod arşivlerini yönetmek için hızlı arşiv ve dosya yöneticisi.",
+            tip: "🗜️ Mod çıkarma ve .apks kurulumu için temel araç."
+          },
+          "sgm-not-defteri": {
+            title: "SGM Not Defteri",
+            desc: "Çevrimdışı çalışan, hızlı ve siber mor arayüzlü kişisel not ve kod defteri uygulaması.",
+            tip: "📝 Resmi SGM çevrimdışı not aracı."
+          },
+          "aoh2-de": {
+            title: "Age Of History 2: Definitive Edition",
+            desc: "Tarihsel senaryolar, diplomasi ve büyük çaplı fetih mekanikleri sunan kapsamlı strateji oyunu.",
+            tip: "🗺️ Özel senaryo ve mod kurulumunu destekler."
+          },
+          "conquerors": {
+            title: "Conquerors",
+            desc: "Güncel port sürümüyle mobil için hazırlanan strateji ve fetih deneyimi.",
+            tip: "⚔️ Güncel 2026 port sürümü."
+          }
+        }
+      }
+    };
+
+    const apkList = [
+      {
+        id: "gta-sa",
+        order: 1,
+        fileName: "GTA__SA_2.11.311.apks",
+        version: "v2.11.311",
+        category: "game",
+        popular: true,
+        outOfOrder: false,
+        secret: false,
+        url: "https://www.mediafire.com/file/e0uawkttp4p19b9/GTA__SA_2.11.311.apks/file"
+      },
+      {
+        id: "stardew-valley",
+        order: 2,
+        fileName: "Stardew_Valley_1.6.15.3.apk",
+        version: "v1.6.15.3",
+        category: "game",
+        popular: true,
+        outOfOrder: false,
+        secret: false,
+        url: "https://www.mediafire.com/file/7ehz9unwf4yvqrb/Stardew_Valley_1.6.15.3_1782564634_latestmodapks.com.apk/file"
+      },
+      {
+        id: "geometry-dash",
+        order: 3,
+        fileName: "geometry-dash-latest.apk",
+        version: "OUT OF ORDER",
+        category: "game",
+        popular: false,
+        outOfOrder: true,
+        secret: false,
+        url: "https://www.mediafire.com/file/tgd2zogm51iop92/geometry-dash-latest.apk/file"
+      },
+      {
+        id: "mcpe",
+        order: 4,
+        fileName: "mcpe.apk",
+        version: "v1.26.51.1",
+        category: "game",
+        popular: false,
+        outOfOrder: false,
+        secret: false,
+        url: "https://www.mediafire.com/file/gfy1or42dcelkn4/Minecraft_1.26.51.1.apk/file"
+      },
+      {
+        id: "mcpe-secret-2670",
+        order: 12,
+        fileName: "minecraft-26-70-03-xbox-servers.apk",
+        version: "v26.70.03",
+        category: "game",
+        popular: false,
+        outOfOrder: false,
+        secret: true,
+        secretKeys: ["mcpe2670", "secret2670", "xbox", "26.70.03", "26-70-03"],
+        url: "https://www.mediafire.com/file/stcyqb80rh9vval/minecraft-26-70-03-xbox-servers.apk/file?action=check"
+      },
+      {
+        id: "sgm-messenger",
+        order: 5,
+        fileName: "SGM_Messenger.apk",
+        version: "v3.1",
+        category: "sgm",
+        popular: false,
+        outOfOrder: false,
+        secret: false,
+        url: "https://www.mediafire.com/file/4ngzyv3csplyk0y/SGM_Messenger_v3.1_3.1.apk/file"
+      },
+      {
+        id: "roblox",
+        order: 6,
+        fileName: "roblox.apk",
+        version: "v2.747.1486",
+        category: "game",
+        popular: false,
+        outOfOrder: false,
+        secret: false,
+        url: "https://www.mediafire.com/file/tw8ms9yae6c66kj/Roblox_2.747.1486.apk/file"
+      },
+      {
+        id: "mt-manager",
+        order: 7,
+        fileName: "Mt_Manager.apk",
+        version: "v2.26.11",
+        category: "tool",
+        popular: false,
+        outOfOrder: false,
+        secret: false,
+        url: "https://www.mediafire.com/file/9gfqp2xc2nrq0zw/MT_Manager_2.26.11.apk/file"
+      },
+      {
+        id: "zarchiver",
+        order: 11,
+        fileName: "ZArchiver_1.0.10.apk",
+        version: "v1.0.10",
+        category: "tool",
+        popular: false,
+        outOfOrder: false,
+        secret: false,
+        url: "https://www.mediafire.com/file/a2wal2cclcxpvrd/ZArchiver_1.0.10.apk/file"
+      },
+      {
+        id: "sgm-not-defteri",
+        order: 8,
+        fileName: "SGM_Not_Defteri.apk",
+        version: "v3.0",
+        category: "sgm",
+        popular: false,
+        outOfOrder: false,
+        secret: false,
+        url: "https://www.mediafire.com/file/culfos0diw8cvnk/SGM_Not_Defteri_v3.0_3.0.apk/file"
+      },
+      {
+        id: "aoh2-de",
+        order: 9,
+        fileName: "Aoh2D.E.apk",
+        version: "v2.01957652812950",
+        category: "game",
+        popular: false,
+        outOfOrder: false,
+        secret: false,
+        url: "https://www.mediafire.com/file/678h1v97hqr8bju/Age_of_History_2__Definitive_Edition_2.01957652812950.apk/file"
+      },
+      {
+        id: "conquerors",
+        order: 10,
+        fileName: "ConquerorsV3.0.apk",
+        version: "v2026.10.29-port4",
+        category: "game",
+        popular: false,
+        outOfOrder: false,
+        secret: false,
+        url: "https://www.mediafire.com/file/zr6bgg09y8msomm/Conquerors_2026.10.29-port4.apk/file"
+      }
+    ];
+
+    const themes = {
+      purple:    { bg1: "#0d0116", bg2: "#170426", card: "#220738", acc: "#9D4EDD", glow: "#b026ff", txt: "#f5ebff", mut: "#c7a8e6", brd: "rgba(157,78,221,0.35)" },
+      cyberblue: { bg1: "#040d1a", bg2: "#09182e", card: "#0f2544", acc: "#0096ff", glow: "#38b6ff", txt: "#eaf6ff", mut: "#9bc4e2", brd: "rgba(0,150,255,0.35)" },
+      matrix:    { bg1: "#031207", bg2: "#071f0e", card: "#0c3017", acc: "#00c853", glow: "#00e676", txt: "#e8fff0", mut: "#95d5a7", brd: "rgba(0,200,83,0.35)" },
+      crimson:   { bg1: "#170306", bg2: "#29060b", card: "#3d0a12", acc: "#e53935", glow: "#ff1744", txt: "#ffebee", mut: "#e59a9c", brd: "rgba(229,57,53,0.35)" },
+      gold:      { bg1: "#140f02", bg2: "#241b04", card: "#362907", acc: "#ffb300", glow: "#ffd54f", txt: "#fffbe6", mut: "#dfd09f", brd: "rgba(255,179,0,0.35)" },
+      pink:      { bg1: "#170311", bg2: "#29061f", card: "#3d0a2e", acc: "#f50057", glow: "#ff4081", txt: "#ffeaf2", mut: "#e69db9", brd: "rgba(245,0,87,0.35)" },
+      cyan:      { bg1: "#021317", bg2: "#052229", card: "#08343e", acc: "#00bcd4", glow: "#18ffff", txt: "#e0f7fa", mut: "#92cdd4", brd: "rgba(0,188,212,0.35)" },
+      orange:    { bg1: "#170902", bg2: "#291104", card: "#3d1a07", acc: "#ff6d00", glow: "#ff9100", txt: "#fff3e0", mut: "#e6b892", brd: "rgba(255,109,0,0.35)" },
+      ice:       { bg1: "#0d1117", bg2: "#161b22", card: "#21262d", acc: "#58a6ff", glow: "#79c0ff", txt: "#f0f6fc", mut: "#8b949e", brd: "rgba(88,166,255,0.35)" },
+      emerald:   { bg1: "#02140e", bg2: "#04241a", card: "#073627", acc: "#10b981", glow: "#34d399", txt: "#ecfdf5", mut: "#96d6be", brd: "rgba(16,185,129,0.35)" }
+    };
+
+    const storedLang = localStorage.getItem("sgm_hub_lang");
+    let currentLang = (storedLang === "tr" || storedLang === "en") ? storedLang : "en";
+
+    let currentCategory = "all";
+    let activePanel = null; // 'mods' | 'eco' | null
+    let secretRevealed = false;
+    let badgeTapCount = 0;
+    let badgeTapTimer = null;
+    let sortMode = localStorage.getItem("sgm_hub_sort_mode") || "popular";
+    let savedIds = JSON.parse(localStorage.getItem("sgm_hub_saved_ids") || "[]").filter(id => id !== "geometry-dash");
+    let downloadedIds = JSON.parse(localStorage.getItem("sgm_hub_downloaded_ids") || "[]").filter(id => id !== "geometry-dash");
+
+    const audio = document.getElementById("bgMusic");
+    const musicBtn = document.getElementById("musicToggle");
+    const volumeSlider = document.getElementById("volumeSlider");
+    const volumeLabel = document.getElementById("volumeLabel");
+    const modsPanel = document.getElementById("modsPanel");
+    const ecoPanel = document.getElementById("ecoPanel");
+    const vaultPanel = document.getElementById("vaultPanel");
+    const sortSelect = document.getElementById("sortSelect");
+    const clearDownloadsBtn = document.getElementById("clearDownloadsBtn");
+    const langSelect = document.getElementById("langSelect");
+    const themeSelect = document.getElementById("themeSelect");
+
+    let currentVolume = 25;
+    let lastNonZeroVolume = 25;
+    let isMuted = false;
+    let musicStarted = false;
+    let toastTimer = null;
+
+    function t() {
+      return i18n[currentLang] || i18n.en;
+    }
+
+    function getCategoryLabel(cat) {
+      const dict = t();
+      if (cat === "sgm") return dict.catSgm;
+      if (cat === "tool") return dict.catTool;
+      return dict.catGame;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function openVaultPanel() {
+      vaultPanel.classList.add("open");
+      if (secretRevealed) {
+        document.getElementById("vaultUnlockedArea").classList.add("visible");
+      }
+      setTimeout(() => document.getElementById("vaultCodeInput").focus(), 80);
+    }
+
+    function closeVaultPanel() {
+      vaultPanel.classList.remove("open");
+    }
+
+    function unlockVault() {
+      const code = document.getElementById("vaultCodeInput").value.trim().toLowerCase();
+      const validCodes = ["purpleguy", "sgm1987", "2670", "sgm", "secret"];
+      if (validCodes.includes(code)) {
+        secretRevealed = true;
+        document.getElementById("vaultUnlockedArea").classList.add("visible");
+        renderCards();
+        showToast(t().vaultSuccessToast);
+      } else {
+        showToast(t().vaultWrongToast);
+      }
+    }
+
+    function handleSecretBadgeTap() {
+      badgeTapCount += 1;
+      clearTimeout(badgeTapTimer);
+      badgeTapTimer = setTimeout(() => { badgeTapCount = 0; }, 1400);
+
+      if (badgeTapCount >= 5) {
+        badgeTapCount = 0;
+        openVaultPanel();
+      }
+    }
+
+    function applyLanguageUI() {
+      const dict = t();
+      document.documentElement.lang = dict.htmlLang;
+      document.title = dict.pageTitle;
+      langSelect.value = currentLang;
+
+      document.getElementById("versionChip").textContent = dict.versionChip;
+      document.getElementById("volumeBox").title = dict.volumeTitle;
+      themeSelect.title = dict.themeTitle;
+
+      Array.from(themeSelect.options).forEach((opt, idx) => {
+        if (dict.themes[idx]) opt.textContent = dict.themes[idx];
+      });
+
+      document.getElementById("lblTotal").textContent = dict.lblTotal;
+      document.getElementById("lblPopular").textContent = dict.lblPopular;
+      document.getElementById("lblDownloads").textContent = dict.lblDownloads;
+
+      sortSelect.options[0].textContent = dict.sortPopular;
+      sortSelect.options[1].textContent = dict.sortAz;
+      sortSelect.options[2].textContent = dict.sortZa;
+      sortSelect.options[3].textContent = dict.sortNewest;
+      sortSelect.value = sortMode;
+
+      clearDownloadsBtn.textContent = dict.clearDownloads;
+
+      document.getElementById("searchInput").placeholder = dict.searchPlaceholder;
+      document.querySelector('.tab-btn[data-cat="all"]').textContent = dict.tabAll;
+      document.querySelector('.tab-btn[data-cat="popular"]').textContent = dict.tabPopular;
+      document.querySelector('.tab-btn[data-cat="game"]').textContent = dict.tabGames;
+      document.querySelector('.tab-btn[data-cat="sgm"]').textContent = dict.tabSgm;
+      document.querySelector('.tab-btn[data-cat="tool"]').textContent = dict.tabTools;
+      document.querySelector('.tab-btn[data-cat="downloads"]').textContent = dict.tabDownloads;
+      document.getElementById("ecoTabBtn").textContent = dict.tabEco;
+      document.getElementById("modsTabBtn").textContent = dict.tabMods;
+
+      document.getElementById("ecoTitle").textContent = dict.ecoTitle;
+      document.getElementById("modsTitle").textContent = dict.modsTitle;
+      document.getElementById("vaultTitle").textContent = dict.vaultTitle;
+      document.getElementById("vaultSub").textContent = dict.vaultSub;
+      document.getElementById("vaultUnlockBtn").textContent = dict.vaultUnlockBtn;
+      document.getElementById("footerText").innerHTML = dict.footerHtml;
+
+      updateNetworkBadge();
+      updateVolumeUI();
+      updateRadarStats();
+      renderCards();
+    }
+
+    function changeLanguage(lang) {
+      if (lang !== "tr" && lang !== "en") return;
+      currentLang = lang;
+      localStorage.setItem("sgm_hub_lang", currentLang);
+      applyLanguageUI();
+      showToast(t().langChangedToast);
+    }
+
+    function updateNetworkBadge() {
+      const dict = t();
+      const dot = document.getElementById("radarDot");
+      const text = document.getElementById("radarNetText");
+      if (navigator.onLine) {
+        dot.classList.remove("offline");
+        text.textContent = dict.netOnline;
+      } else {
+        dot.classList.add("offline");
+        text.textContent = dict.netOffline;
+      }
+    }
+
+    window.addEventListener("online", updateNetworkBadge);
+    window.addEventListener("offline", updateNetworkBadge);
+
+    function updateRadarStats() {
+      const activeItems = apkList.filter(i => !i.outOfOrder && !i.secret);
+      const combinedSet = new Set([...savedIds, ...downloadedIds]);
+      document.getElementById("totalCount").textContent = activeItems.length;
+      document.getElementById("popularCount").textContent = activeItems.filter(i => i.popular).length;
+      document.getElementById("myDownloadsCount").textContent = combinedSet.size;
+    }
+
+    function changeSortMode(mode) {
+      sortMode = mode;
+      localStorage.setItem("sgm_hub_sort_mode", sortMode);
+      renderCards();
+      showToast(t().sortChangedToast);
+    }
+
+    function clearDownloadsList() {
+      savedIds = [];
+      downloadedIds = [];
+      localStorage.setItem("sgm_hub_saved_ids", "[]");
+      localStorage.setItem("sgm_hub_downloaded_ids", "[]");
+      updateRadarStats();
+      renderCards();
+      showToast(t().clearedToast);
+    }
+
+    function updateVolumeUI() {
+      const dict = t();
+      const effectiveVol = isMuted ? 0 : currentVolume;
+      audio.volume = effectiveVol / 100;
+      volumeSlider.value = effectiveVol;
+      volumeLabel.textContent = `${effectiveVol}%`;
+
+      const pct = effectiveVol;
+      volumeSlider.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${pct}%, rgba(255,255,255,0.16) ${pct}%, rgba(255,255,255,0.16) 100%)`;
+
+      if (isMuted || effectiveVol === 0) {
+        musicBtn.textContent = dict.musicOff;
+      } else {
+        musicBtn.textContent = dict.musicOn;
+      }
+    }
+
+    function setVolume(val) {
+      const parsed = Math.max(0, Math.min(100, Number(val)));
+      currentVolume = parsed;
+      if (parsed > 0) {
+        lastNonZeroVolume = parsed;
+        isMuted = false;
+        if (!musicStarted) {
+          audio.play().then(() => { musicStarted = true; }).catch(() => {});
+        } else if (audio.paused) {
+          audio.play().catch(() => {});
+        }
+      } else {
+        isMuted = true;
+      }
+      updateVolumeUI();
+    }
+
+    function startMusicOnFirstInteraction() {
+      if (!musicStarted && !isMuted && currentVolume > 0) {
+        audio.play().then(() => {
+          musicStarted = true;
+          updateVolumeUI();
+        }).catch(() => {});
+      }
+    }
+
+    document.addEventListener("click", startMusicOnFirstInteraction, { once: true });
+
+    function toggleMusic() {
+      if (audio.paused || isMuted || currentVolume === 0) {
+        isMuted = false;
+        currentVolume = lastNonZeroVolume > 0 ? lastNonZeroVolume : 25;
+        audio.muted = false;
+        updateVolumeUI();
+        audio.play().then(() => {
+          musicStarted = true;
+        }).catch(() => {});
+      } else {
+        lastNonZeroVolume = currentVolume > 0 ? currentVolume : 25;
+        isMuted = true;
+        audio.pause();
+        updateVolumeUI();
+      }
+    }
+
+    function changeTheme(themeKey) {
+      const tTheme = themes[themeKey] || themes.purple;
+      const root = document.documentElement.style;
+      root.setProperty("--bg-primary", tTheme.bg1);
+      root.setProperty("--bg-secondary", tTheme.bg2);
+      root.setProperty("--bg-card", tTheme.card);
+      root.setProperty("--accent", tTheme.acc);
+      root.setProperty("--accent-glow", tTheme.glow);
+      root.setProperty("--text-main", tTheme.txt);
+      root.setProperty("--text-muted", tTheme.mut);
+      root.setProperty("--border-color", tTheme.brd);
+      localStorage.setItem("sgm_game_hub_theme", themeKey);
+      updateVolumeUI();
+    }
+
+    function closeDropdownPanels() {
+      activePanel = null;
+      modsPanel.classList.remove("open");
+      ecoPanel.classList.remove("open");
+    }
+
+    function setCategory(cat, btn) {
+      closeDropdownPanels();
+      currentCategory = cat;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderCards();
+    }
+
+    function jumpToCategory(cat) {
+      const tabBtn = document.querySelector(`.tab-btn[data-cat="${cat}"]`);
+      if (tabBtn) setCategory(cat, tabBtn);
+    }
+
+    function togglePanel(panelName, btn) {
+      const isSame = activePanel === panelName;
+      closeDropdownPanels();
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+
+      if (!isSame) {
+        activePanel = panelName;
+        btn.classList.add("active");
+        if (panelName === "mods") modsPanel.classList.add("open");
+        if (panelName === "eco") ecoPanel.classList.add("open");
+      } else {
+        const activeTab = document.querySelector(`.tab-btn[data-cat="${currentCategory}"]`) || document.querySelector(".tab-btn");
+        if (activeTab) activeTab.classList.add("active");
+        renderCards();
+      }
+    }
+
+    function handleSearch() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      if (q === "vault" || q === "secret" || q === "kasa") {
+        openVaultPanel();
+      }
+      if (activePanel) {
+        closeDropdownPanels();
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        const activeTab = document.querySelector(`.tab-btn[data-cat="${currentCategory}"]`);
+        if (activeTab) activeTab.classList.add("active");
+      }
+      renderCards();
+    }
+
+    function copyTextToClipboard(text, message) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      showToast(message);
+    }
+
+    function copyFileName(name, title) {
+      copyTextToClipboard(name, t().copiedToast(name, title));
+    }
+
+    function copyDownloadLink(url, title) {
+      copyTextToClipboard(url, t().linkCopiedToast(title));
+    }
+
+    function toggleSaveItem(id) {
+      const target = apkList.find(i => i.id === id);
+      if (!target || target.outOfOrder) {
+        showToast(t().oooToast);
+        return;
+      }
+
+      if (savedIds.includes(id)) {
+        savedIds = savedIds.filter(item => item !== id);
+        showToast(t().removedToast);
+      } else {
+        savedIds.push(id);
+        showToast(t().addedToast);
+      }
+      localStorage.setItem("sgm_hub_saved_ids", JSON.stringify(savedIds));
+      updateRadarStats();
+      renderCards();
+    }
+
+    // Opens links in the user's system default browser even when launched from standalone PWA / WebView
+    function launchExternalUrl(event, url) {
+      if (event) event.preventDefault();
+      const ua = navigator.userAgent || "";
+      const isAndroid = /Android/i.test(ua);
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+      if (isAndroid && isStandalone) {
+        try {
+          const parsed = new URL(url);
+          const intentUrl = `intent://${parsed.host}${parsed.pathname}${parsed.search}#Intent;scheme=${parsed.protocol.replace(":", "")};action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`;
+          window.location.href = intentUrl;
+          return;
+        } catch (e) {}
+      }
+
+      const win = window.open(url, "_blank", "noopener,noreferrer");
+      if (!win) {
+        window.location.assign(url);
+      }
+    }
+
+    function openInDefaultBrowser(event, id, title, url, isOutOfOrder) {
+      if (event) event.preventDefault();
+      if (isOutOfOrder) {
+        showToast(t().oooToast);
+        return;
+      }
+      if (!downloadedIds.includes(id)) {
+        downloadedIds.push(id);
+        localStorage.setItem("sgm_hub_downloaded_ids", JSON.stringify(downloadedIds));
+      }
+      updateRadarStats();
+      showToast(t().startedToast(title));
+      launchExternalUrl(null, url);
+      setTimeout(() => renderCards(), 180);
+    }
+
+    function isSecretVisible(item, query, isInDownloads) {
+      if (!item.secret) return true;
+      if (isInDownloads) return true;
+      if (secretRevealed) return true;
+      if (!query) return false;
+      const keys = item.secretKeys || [];
+      return keys.some(k => query.includes(k.toLowerCase()));
+    }
+
+    function renderCards() {
+      const dict = t();
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const grid = document.getElementById("apkGrid");
+      grid.innerHTML = "";
+
+      const filtered = apkList
+        .filter(item => {
+          const isInDownloads = !item.outOfOrder && (savedIds.includes(item.id) || downloadedIds.includes(item.id));
+          if (!isSecretVisible(item, query, isInDownloads)) return false;
+
+          const loc = dict.items[item.id] || { title: item.id, desc: "", tip: "" };
+          let matchesCat = true;
+          if (currentCategory === "popular") {
+            matchesCat = item.popular === true && !item.outOfOrder;
+          } else if (currentCategory === "downloads") {
+            matchesCat = isInDownloads;
+          } else if (currentCategory !== "all") {
+            matchesCat = item.category === currentCategory;
+          }
+
+          const matchesQuery =
+            !query ||
+            query === "vault" ||
+            query === "secret" ||
+            query === "kasa" ||
+            item.fileName.toLowerCase().includes(query) ||
+            loc.title.toLowerCase().includes(query) ||
+            item.version.toLowerCase().includes(query) ||
+            loc.desc.toLowerCase().includes(query) ||
+            (item.secret && (
+              (item.secretKeys || []).some(k => query.includes(k.toLowerCase()))
+            )) ||
+            "out of order".includes(query) ||
+            "arizali".includes(query);
+
+          return matchesCat && matchesQuery;
+        })
+        .sort((a, b) => {
+          if (a.outOfOrder !== b.outOfOrder) return a.outOfOrder ? 1 : -1;
+          const titleA = (dict.items[a.id]?.title || a.id).toLowerCase();
+          const titleB = (dict.items[b.id]?.title || b.id).toLowerCase();
+
+          if (sortMode === "az") return titleA.localeCompare(titleB);
+          if (sortMode === "za") return titleB.localeCompare(titleA);
+          if (sortMode === "newest") return (b.order || 0) - (a.order || 0);
+          return Number(b.popular) - Number(a.popular);
+        });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <h3>${dict.emptyTitle}</h3>
+            <p>${currentCategory === "downloads" ? dict.emptyDownloadsDesc : dict.emptySearchDesc}</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach((item, index) => {
+        const loc = dict.items[item.id] || { title: item.id, desc: "", tip: "" };
+        const safeTitle = loc.title.replace(/'/g, "\\'");
+        const isSaved = !item.outOfOrder && savedIds.includes(item.id);
+        const isDownloaded = !item.outOfOrder && downloadedIds.includes(item.id);
+        const card = document.createElement("div");
+
+        let cardClasses = "card";
+        if (item.outOfOrder) {
+          cardClasses += " out-of-order";
+        } else if (item.secret) {
+          cardClasses += " secret-card";
+        } else if (item.popular) {
+          cardClasses += " popular-card";
+        }
+
+        card.className = cardClasses;
+        card.style.animationDelay = `${index * 0.04}s`;
+
+        const rightBadges = item.outOfOrder
+          ? `<span class="ooo-badge">${dict.oooBadge}</span>`
+          : `
+            ${item.secret ? `<span class="secret-badge">${dict.secretBadge}</span>` : ""}
+            ${item.popular ? `<span class="popular-badge">${dict.popularBadge}</span>` : ""}
+            <span class="category-pill">${getCategoryLabel(item.category)} • ${item.version}</span>
+          `;
+
+        const statusRow = item.outOfOrder
+          ? `<div class="status-row"><span class="ooo-notice">${dict.oooNotice}</span></div>`
+          : (isDownloaded ? `<div class="status-row"><span class="downloaded-tag">${dict.downloadedTag}</span></div>` : "");
+
+        const btnClass = item.outOfOrder ? "download-btn disabled-btn" : "download-btn";
+        const btnText = item.outOfOrder ? dict.oooBtn : `${dict.downloadApk} (${item.version})`;
+        const btnHref = item.outOfOrder ? "javascript:void(0)" : item.url;
+        const btnTarget = item.outOfOrder ? "" : 'target="_blank" rel="external noopener noreferrer"';
+
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="apk-tag" onclick="copyFileName('${item.fileName}', '${safeTitle}')" title="${item.fileName}">${item.fileName}</span>
+              <div class="badges-right">${rightBadges}</div>
+            </div>
+            <h2>${loc.title}</h2>
+            <p>${loc.desc}</p>
+            ${loc.tip ? `<div class="tip-box">${loc.tip}</div>` : ""}
+            ${statusRow}
+          </div>
+          <div class="card-actions">
+            <a
+              href="${btnHref}"
+              ${btnTarget}
+              class="${btnClass}"
+              onclick="openInDefaultBrowser(event, '${item.id}', '${safeTitle}', '${item.url}', ${item.outOfOrder})"
+            >
+              ${btnText}
+            </a>
+            <button
+              type="button"
+              class="icon-btn"
+              ${item.outOfOrder ? "disabled" : ""}
+              onclick="copyDownloadLink('${item.url}', '${safeTitle}')"
+              title="${dict.copyLinkTitle}"
+            >
+              🔗
+            </button>
+            <button
+              type="button"
+              class="icon-btn${isSaved ? " saved" : ""}"
+              ${item.outOfOrder ? "disabled" : ""}
+              onclick="toggleSaveItem('${item.id}')"
+              title="${isSaved ? dict.saveRemove : dict.saveAdd}"
+            >
+              ${isSaved ? "★" : "☆"}
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    const savedTheme = localStorage.getItem("sgm_game_hub_theme") || "purple";
+    themeSelect.value = savedTheme;
+    changeTheme(savedTheme);
+    applyLanguageUI();
+  </script>
+</body>
+</html>
