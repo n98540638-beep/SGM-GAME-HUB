@@ -1,0 +1,27 @@
+{
+  "name": "SGM GAME HUB v7.0 ULTIMATE",
+  "short_name": "SGM Game Hub",
+  "description": "Modular APK Hub v7.0 ULTIMATE by Purpleguy — Multi-Vault, Custom Collections, JSON Backup/Sync, 10 Themes & Offline Ready.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0d0116",
+  "theme_color": "#9D4EDD",
+  "lang": "en",
+  "categories": ["games", "utilities", "entertainment"],
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
